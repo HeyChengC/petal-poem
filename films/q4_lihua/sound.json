@@ -1,0 +1,8 @@
+{
+ "key": "D", "mode": "major", "bpm": 100, "voice": "musicbox", "seed": 11,
+ "density": [[1.15, 0.45], [4.4, 0.7], [7.6, 0.95], [9.6, 0.45], [10.6, 0.2]],
+ "layers": [
+  {"curve": "bloom", "kind": "sparkle", "gain": -27, "cap": 70},
+  {"curve": "air", "kind": "rustle", "gain": -29}
+ ]
+}
