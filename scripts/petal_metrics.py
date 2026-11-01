@@ -34,6 +34,7 @@ REF = {
     "speed_fly":     (10.0, 50.0, "42.7 / 30.9 %W/s（75 分位）"),
     "text_first":    (0.5, 1.0, "0.62 / 1.00（第一秒 OCR 读到的比例）"),
     "text_height":   (1.6, 3.2, "2.5 / 2.2 %W（OCR 字框高）"),
+    "text_height_zh": (1.6, 4.5, "推断：汉字字框比拉丁字母高约四成（梨花宋体量出来的数）"),
     "text_touched":  (1, 1, "是 / 是（之后某时刻读不全）"),
     "lufs":          (-16.5, -12.0, "-15.4 / -13.0 LUFS"),
     "true_peak":     (-99.0, -1.0, "交片要求 ≤ -1 dBTP（参考 -2.6 / 0.0）"),
@@ -143,7 +144,8 @@ def blobs(path, quiet=False, win=1.0):
     return r
 
 # ---------------------------------------------------------------- text：读不读得到、有没有被碰到
-def norm(s): return re.sub(r"[^a-z]", "", s.lower())
+CJK = re.compile(r"[一-鿿]")
+def norm(s): return re.sub(r"[^a-z一-鿿]", "", s.lower())     # 英文按字母比，汉字按字比（屏上的字可以是中文）
 def text(path, want, quiet=False):
     from rapidocr_onnxruntime import RapidOCR
     import difflib
@@ -206,7 +208,7 @@ def report(path, want=None, outdir=None):
     rows = [("时长 s", "duration", round(meta["duration"], 2)), ("第一帧画面占用 %", "first_fg", c["first_fg"]), ("动起来（峰值 10%）s", "onset", c["onset"]),
             ("新东西覆盖率峰值 %", "peak", c["peak"]), ("结尾的动 / 最动时", "end_motion", c["end_motion"]), ("结尾 2 秒起伏 / 峰值", "end_flat", c["end_flat"]),
             ("镜头偏移 px", "cam_shift", s.get("cam_shift")), ("花的直径中位 %W", "d50", b["d50"]), ("飞的速度 %W/s", "speed_fly", b["speed_fly"])]
-    if tx: rows += [("第一秒读到字", "text_first", tx["first_second"]), ("字高 %W", "text_height", tx["height_pct"]), ("字被世界碰到", "text_touched", int(tx["touched"]))]
+    if tx: rows += [("第一秒读到字", "text_first", tx["first_second"]), ("字高 %W", "text_height_zh" if CJK.search(want or "") else "text_height", tx["height_pct"]), ("字被世界碰到", "text_touched", int(tx["touched"]))]
     rows += [("综合响度 LUFS", "lufs", a.get("lufs")), ("峰值 dBTP", "true_peak", a.get("true_peak")), ("结尾淡出 dB", "fade", a.get("fade"))]
     md = [f"# 量具报告：{Path(path).name}", "", f"{meta['width']}×{meta['height']}，{meta['fps']:.0f}fps，{meta['duration']:.2f}s", "",
           "| 指标 | 这条片 | 参考片 | 判定 |", "|---|---|---|---|"]
